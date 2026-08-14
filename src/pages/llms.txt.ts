@@ -110,6 +110,7 @@ export const GET: APIRoute = async () => {
     `- [Începe aici](${SITE}/incepe-aici): primul pas pentru cititorii noi`,
     `- [Surse](${SITE}/surse): sursele oficiale pe care le cităm`,
     `- [Cum funcționează](${SITE}/cum-functioneaza): aceleași cunoștințe pe site, în PWA și pentru agenții AI (MCP) + link către studiul de caz complet`,
+    '- [ChatGPT app](https://chatgpt.com/plugins/plugin_asdk_app_6a5a0b646b808191924d068d79d7c082): Digital Compass is reviewed, approved and published in the ChatGPT app catalog (since August 2026)',
     '',
     '## Same ecosystem',
     '',
@@ -117,7 +118,7 @@ export const GET: APIRoute = async () => {
     '- https://mmatinca.eu — portfolio, case studies and blog',
     '- https://avizo.ro — compliance alerts for Romanian firms',
     '- https://euaicomply.eu — EU AI Act compliance platform',
-    '- https://tv.madeinro.eu — Romanian TV & entertainment guide (soon in ChatGPT)',
+    '- https://tv.madeinro.eu — Romanian TV & entertainment guide (now in ChatGPT: https://chatgpt.com/plugins/plugin_asdk_app_6a57b70342308191a15130463f6a5995)',
     '- https://travel-trends.mmatinca.eu — European travel-intelligence radar (soon in ChatGPT)',
     '- https://cand-reciclam.madeinro.eu — Bucharest waste-collection schedules (now in ChatGPT: https://chatgpt.com/plugins/plugin_asdk_app_6a5a1e1c646881919ea3a47685739b06)'
   );

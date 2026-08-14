@@ -11,15 +11,25 @@ const year = 2026;
 
 // Proiectele autorului (instanța oficială e a lui Marian Matinca; fork-urile
 // pot elimina secțiunea — e o listă simplă, nu logică).
-// chatgpt: 'live' | 'soon' | null — la aprobările OpenAI, schimbă câmpul aici.
-const CHATGPT_APP_URL = 'https://chatgpt.com/plugins/plugin_asdk_app_6a5a1e1c646881919ea3a47685739b06';
-const PROJECTS: { href: string; label: string; chatgpt: 'live' | 'soon' | null }[] = [
+// chatgpt: 'live' | 'soon' | null — la aprobările OpenAI, schimbă câmpul aici
+// și pune pagina de catalog a APLICAȚIEI respective în chatgptUrl.
+const PROJECTS: { href: string; label: string; chatgpt: 'live' | 'soon' | null; chatgptUrl?: string }[] = [
   { href: 'https://mmatinca.eu', label: 'mmatinca.eu', chatgpt: null },
-  { href: 'https://tv.madeinro.eu', label: 'tv.madeinro.eu', chatgpt: 'soon' },
+  {
+    href: 'https://tv.madeinro.eu',
+    label: 'tv.madeinro.eu',
+    chatgpt: 'live',
+    chatgptUrl: 'https://chatgpt.com/plugins/plugin_asdk_app_6a57b70342308191a15130463f6a5995',
+  },
   { href: 'https://avizo.ro', label: 'avizo.ro', chatgpt: null },
   { href: 'https://euaicomply.eu', label: 'euaicomply.eu', chatgpt: null },
   { href: 'https://travel-trends.mmatinca.eu', label: 'travel-trends.mmatinca.eu', chatgpt: 'soon' },
-  { href: 'https://cand-reciclam.madeinro.eu', label: 'cand-reciclam.madeinro.eu', chatgpt: 'live' },
+  {
+    href: 'https://cand-reciclam.madeinro.eu',
+    label: 'cand-reciclam.madeinro.eu',
+    chatgpt: 'live',
+    chatgptUrl: 'https://chatgpt.com/plugins/plugin_asdk_app_6a5a1e1c646881919ea3a47685739b06',
+  },
 ];
 
 // Contactul pentru incidente cibernetice diferă pe țară (ro/en/hu = România).
@@ -61,7 +71,7 @@ const CYBER: Record<Lang, { href: string; text: string }> = {
             <li>
               <a href={p.href} rel="noopener">{p.label}</a>
               {p.chatgpt === 'live' && (
-                <a class="footer-chatgpt live" href={CHATGPT_APP_URL} rel="noopener nofollow">
+                <a class="footer-chatgpt live" href={p.chatgptUrl} rel="noopener nofollow">
                   · {T('footer.chatgptNow')}
                 </a>
               )}
