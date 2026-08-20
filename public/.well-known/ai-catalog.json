@@ -1,0 +1,47 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Digital Compass",
+    "identifier": "did:web:compass.madeinro.eu",
+    "documentationUrl": "https://compass.madeinro.eu/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:compass.madeinro.eu:mcp:digital-compass",
+      "displayName": "digital-compass-mcp",
+      "type": "application/mcp-server-card+json",
+      "url": "https://compass.madeinro.eu/.well-known/mcp.json",
+      "description": "Digital-crisis playbooks as MCP tools in 9 languages: match a situation to a step-by-step playbook, fetch full guidance as markdown, list real reporting channels per country. Public-good content, CC BY 4.0.",
+      "tags": ["mcp", "digital-safety", "playbooks", "public-good"],
+      "representativeQueries": [
+        "Mi-au spart contul de email, ce fac pas cu pas?",
+        "My phone was stolen — what do I do right now?",
+        "Where do I report online fraud in Poland?"
+      ]
+    },
+    {
+      "identifier": "urn:air:compass.madeinro.eu:skill:ajutor-criza-digitala",
+      "displayName": "ajutor-criza-digitala skill",
+      "type": "application/agent-skills+md",
+      "url": "https://compass.madeinro.eu/.well-known/agent-skills/ajutor-criza-digitala/SKILL.md",
+      "description": "How to use the Digital Compass playbooks from an AI agent: MCP tools, direct markdown fetch, language handling.",
+      "tags": ["skill", "documentation"],
+      "representativeQueries": [
+        "How do I query Digital Compass as an AI agent?",
+        "Cum folosesc playbook-urile de criză digitală programatic?"
+      ]
+    },
+    {
+      "identifier": "urn:air:compass.madeinro.eu:docs:llms-txt",
+      "displayName": "llms.txt",
+      "type": "text/markdown",
+      "url": "https://compass.madeinro.eu/llms.txt",
+      "description": "Agent-oriented overview of Digital Compass: playbook catalog, languages, machine-readable surface.",
+      "tags": ["documentation", "llms-txt"],
+      "representativeQueries": [
+        "What is Digital Compass and what playbooks does it offer?",
+        "Rezumatul Digital Compass pentru agenți AI"
+      ]
+    }
+  ]
+}
