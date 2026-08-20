@@ -78,6 +78,18 @@ app.use((req, res, next) => {
   next();
 });
 
+// RFC 9728 Protected Resource Metadata — forma minimă onestă: resursă
+// publică, zero credențiale, fără authorization_servers (nu există AS).
+app.get('/.well-known/oauth-protected-resource', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.json({
+    resource: 'https://compass.madeinro.eu',
+    resource_documentation: 'https://compass.madeinro.eu/auth.md',
+    resource_name: 'Digital Compass',
+  });
+});
+
 app.use(
   express.static(DIST, {
     extensions: ['html'],
