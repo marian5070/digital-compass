@@ -119,7 +119,7 @@ export const GET: APIRoute = async () => {
     '- https://avizo.ro — compliance alerts for Romanian firms',
     '- https://euaicomply.eu — EU AI Act compliance platform',
     '- https://tv.madeinro.eu — Romanian TV & entertainment guide (now in ChatGPT: https://chatgpt.com/plugins/plugin_asdk_app_6a57b70342308191a15130463f6a5995)',
-    '- https://travel-trends.mmatinca.eu — European travel-intelligence radar (soon in ChatGPT)',
+    '- https://travel-trends.mmatinca.eu — European travel-intelligence radar (now in ChatGPT: https://chatgpt.com/plugins/plugin_asdk_app_6a5a260fbb0c8191b2c55f4bd5b61312)',
     '- https://cand-reciclam.madeinro.eu — Bucharest waste-collection schedules (now in ChatGPT: https://chatgpt.com/plugins/plugin_asdk_app_6a5a1e1c646881919ea3a47685739b06)'
   );
 
