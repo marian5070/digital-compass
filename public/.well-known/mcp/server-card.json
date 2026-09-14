@@ -3,7 +3,7 @@
   "serverInfo": {
     "name": "digital-compass-mcp",
     "title": "Digital Compass — Romanian digital-crisis playbooks",
-    "version": "0.3.0"
+    "version": "0.5.0"
   },
   "description": "Step-by-step playbooks for online emergencies in 9 languages with country-anchored reporting channels (Romania, Poland, Czechia, Slovakia, Italy, France, Germany), exposed as MCP tools: situation matching, full markdown guidance, real reporting channels per country. Public good, CC BY 4.0.",
   "transport": {
