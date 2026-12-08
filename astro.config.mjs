@@ -32,6 +32,12 @@ export default defineConfig({
       },
     }),
   ],
+  // Astro 7 (8 dec 2026): compresia HTML implicită lipește cuvintele de
+  // elementele inline vecine („licensed<a…”, „</strong>and”, pictograma de
+  // codul limbii). Oprită, HTML-ul e același ca sub Astro 5 (verificat pe
+  // toate cele 346 de pagini + capturi în 9 limbi); costul e ~3 KB/pagină
+  // necomprimat, pe care gzip/brotli îl anulează.
+  compressHTML: false,
   build: {
     inlineStylesheets: 'auto',
   },
