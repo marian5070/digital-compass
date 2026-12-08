@@ -60,6 +60,11 @@ const SKIP: Record<Lang, string> = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {/* Search for Agents: căutare pe tot situl pentru agenți (ruta e în server.mjs) */}
+    <meta name="agent:endpoint" content="https://compass.madeinro.eu/.well-known/search?q={query}" />
+    <meta name="agent:method" content="GET" />
+    <meta name="agent:instructions" content="Use this search endpoint to find the right digital-safety playbook or guide on Digital Compass (what to do after a scam, a fake link, a hacked account, and how to prevent them) with keywords or a short description of the situation, instead of crawling pages. Results are Markdown: one heading per result with its URL, type, language and a summary. Optional parameters: lang=ro|en|hu|pl|cs|sk|it|fr|de (default: all), limit=1..25 (default 8)." />
+    <meta name="agent:documentation" content="https://compass.madeinro.eu/llms.txt" />
     <link rel="canonical" href={canonical} />
     {altEntries.map(([l, p]) => <link rel="alternate" hreflang={l} href={abs(p)} />)}
     {

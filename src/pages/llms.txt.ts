@@ -84,6 +84,8 @@ export const GET: APIRoute = async () => {
     'la URL sau cere cu antetul `Accept: text/markdown`. Există și un server MCP:',
     `${SITE}/mcp (Streamable HTTP, fără autentificare).`,
     '',
+    `Căutare pentru agenți: GET ${SITE}/.well-known/search?q={query} întoarce în Markdown playbook-urile și ghidurile potrivite (titlu, URL, tip, limbă, rezumat). Opțional: lang=ro|en|hu|pl|cs|sk|it|fr|de (implicit toate), limit=1..25 (implicit 8). Acceptă și metoda QUERY.`,
+    '',
     'Versiunile en/hu sunt ancorate în ROMÂNIA (canale românești); versiunile',
     'pl/cs/sk/it/fr/de sunt ancorate în țările respective (canale locale).',
     '',

@@ -3,7 +3,7 @@
 //  1. content negotiation: `Accept: text/markdown` → varianta .md generată la build
 //  2. 404 cu pagina custom din dist/404.html
 import express from 'express';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,6 +62,110 @@ app.post(
   }
 );
 
+// Search for Agents (8 dec 2026): căutare pe tot situl pentru agenți, ca să
+// întrebe situl în loc să-l parcurgă. Aceeași sursă ca serverul MCP
+// (dist/data/agents.json, generat la build) și aceeași regulă de potrivire ca
+// `compass_find_playbook`: cuvinte de ≥3 litere, fără diacritice, scor = câte
+// cuvinte apar în titlu + situație/temă + rezumat.
+//   GET   /.well-known/search?q=<termeni>[&lang=ro|en|hu|pl|cs|sk|it|fr|de][&limit=1..25]
+//   QUERY /.well-known/search   corp: text/plain sau JSON {"q": "..."}
+const SEARCH_ENDPOINT = 'https://compass.madeinro.eu/.well-known/search?q={query}';
+const SEARCH_INSTRUCTIONS =
+  'Use this search endpoint to find the right digital-safety playbook or guide on Digital Compass (what to do after a scam, ' +
+  'a fake link, a hacked account, and how to prevent them) with keywords or a short description of the situation, instead of ' +
+  'crawling pages. Results are Markdown: one heading per result with its URL, type, language and a summary. Optional parameters: ' +
+  'lang=ro|en|hu|pl|cs|sk|it|fr|de (default: all), limit=1..25 (default 8).';
+const SEARCH_DOCUMENTATION = 'https://compass.madeinro.eu/llms.txt';
+const AGENT_FRONT_MATTER =
+  '---\nagent:\n' +
+  `  instructions: ${JSON.stringify(SEARCH_INSTRUCTIONS)}\n` +
+  `  endpoint: ${JSON.stringify(SEARCH_ENDPOINT)}\n` +
+  '  method: "GET"\n' +
+  `  documentation: ${JSON.stringify(SEARCH_DOCUMENTATION)}\n` +
+  '---\n\n';
+const SEARCH_LANGS = ['ro', 'en', 'hu', 'pl', 'cs', 'sk', 'it', 'fr', 'de'];
+const INDEX_FILE = path.join(DIST, 'data', 'agents.json');
+let searchIndex = { mtimeMs: 0, entries: [] };
+function loadSearchIndex() {
+  const { mtimeMs } = statSync(INDEX_FILE);
+  if (mtimeMs !== searchIndex.mtimeMs) {
+    const data = JSON.parse(readFileSync(INDEX_FILE, 'utf8'));
+    searchIndex = {
+      mtimeMs,
+      entries: [
+        ...(data.situatii ?? []).map((e) => ({ ...e, kind: 'Playbook' })),
+        ...(data.ghiduri ?? []).map((e) => ({ ...e, kind: 'Guide' })),
+      ],
+    };
+  }
+  return searchIndex.entries;
+}
+const normalizeText = (v) => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const oneLine = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+
+app.all('/.well-known/search', express.text({ type: 'text/plain', limit: '2kb' }), express.json({ limit: '2kb' }), (req, res) => {
+  res.set({ 'Access-Control-Allow-Origin': '*', 'Accept-Query': 'text/plain, application/json', Vary: 'Accept' });
+  res.type('text/markdown; charset=utf-8');
+  if (!['GET', 'HEAD', 'QUERY'].includes(req.method)) {
+    return res.set('Allow', 'GET, HEAD, QUERY').status(405).send('# Search for Agents\n\nUse GET /.well-known/search?q={query} or the QUERY method.\n');
+  }
+  try {
+    let q = String(req.query.q ?? '');
+    let lang = req.query.lang;
+    let limitRaw = req.query.limit;
+    if (req.method === 'QUERY') {
+      if (typeof req.body === 'string') q = req.body;
+      else if (req.body && typeof req.body === 'object') { q = String(req.body.q ?? ''); lang = req.body.lang ?? lang; limitRaw = req.body.limit ?? limitRaw; }
+    }
+    q = q.trim().slice(0, 200);
+    const limit = Math.min(Math.max(parseInt(String(limitRaw), 10) || 8, 1), 25);
+    const tokens = [...new Set(normalizeText(q).split(/[^a-z0-9]+/).filter((t) => t.length >= 3))];
+    if (!tokens.length) {
+      return res.status(400).send(
+        '# Search for Agents\n\nThe query needs at least one word of 3 or more letters.\n\n' +
+          `- Endpoint: \`${SEARCH_ENDPOINT}\`\n- Method: GET (or QUERY with a text/plain or JSON {"q": "..."} body)\n` +
+          `- Optional: \`lang=${SEARCH_LANGS.join('|')}\`, \`limit=1..25\`\n`
+      );
+    }
+    const langs = SEARCH_LANGS.includes(String(lang)) ? [String(lang)] : SEARCH_LANGS;
+    const hits = loadSearchIndex()
+      .filter((e) => langs.includes(e.lang))
+      .map((e) => {
+        const hay = normalizeText(`${e.titlu} ${e.situatie ?? e.tema ?? ''} ${e.rezumat}`);
+        return { e, score: tokens.reduce((acc, t) => acc + (hay.includes(t) ? 1 : 0), 0) };
+      })
+      .filter((h) => h.score > 0)
+      .sort((a, b) => b.score - a.score || a.e.url.localeCompare(b.e.url));
+    const shown = hits.slice(0, limit);
+    const lines = [
+      `# Search results for: ${oneLine(q)}`,
+      '',
+      `${hits.length} result${hits.length === 1 ? '' : 's'} on compass.madeinro.eu (languages searched: ${langs.join(', ')}); showing ${shown.length}.`,
+      '',
+    ];
+    if (!shown.length) {
+      lines.push('No playbook or guide on this site matches the query. Try other words for the situation, or browse the index at https://compass.madeinro.eu/llms.txt.');
+    }
+    shown.forEach(({ e }, i) => {
+      lines.push(
+        `## ${i + 1}. [${oneLine(e.titlu)}](${e.url})`,
+        '',
+        `- Type: ${e.kind}`,
+        `- Language: ${e.lang}`,
+        `- URL: ${e.url}`,
+        ...(e.verificat ? [`- Last verified: ${e.verificat}`] : []),
+        '',
+        oneLine(e.rezumat),
+        ''
+      );
+    });
+    res.set('Cache-Control', 'public, max-age=300').send(lines.join('\n').trimEnd() + '\n');
+  } catch (error) {
+    console.error('[search]', error);
+    res.status(500).send('# Search for Agents\n\nThe search failed. Try again later.\n');
+  }
+});
+
 // Negociere: paginile HTML au variantă .md generată la build (index.md,
 // playbook/<slug>.md, ghiduri/<slug>.md). Dacă clientul preferă markdown
 // și varianta există, o servim; altfel cădem transparent pe HTML.
@@ -73,7 +177,8 @@ app.use((req, res, next) => {
   const mdFile = path.join(DIST, `${clean}.md`);
   if (mdFile.startsWith(DIST) && existsSync(mdFile)) {
     res.setHeader('Vary', 'Accept');
-    return res.type('text/markdown; charset=utf-8').sendFile(mdFile);
+    // Search for Agents: răspunsurile Markdown anunță căutarea într-un bloc `agent:`.
+    return res.type('text/markdown; charset=utf-8').send(AGENT_FRONT_MATTER + readFileSync(mdFile, 'utf8'));
   }
   next();
 });
