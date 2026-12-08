@@ -10,6 +10,7 @@ import { registerResources } from './resources/index.mjs';
 import { rateLimit } from './middleware/rate-limit.mjs';
 import { authOptional } from './middleware/auth.mjs';
 import { accessLog } from './middleware/log.mjs';
+import { buildServerCard, serverCardHandler } from './lib/server-card.mjs';
 
 const VERSION = '0.5.0';
 
@@ -27,6 +28,17 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: '256kb' }));
 app.use(accessLog);
+// MCP Server Card (SEP-2127): metadate publice de descoperire, la locația
+// rezervată <url-mcp>/server-card, generate din server.json. Înaintea
+// limitatorului: scannerele și registrele trebuie să-l poată citi mereu.
+// Manifestul /.well-known/mcp.json rămâne neschimbat.
+const serverCard = buildServerCard(new URL('../server.json', import.meta.url), {
+  name: 'digital-compass-mcp',
+  version: VERSION,
+  capabilities: { tools: { listChanged: true }, resources: { listChanged: true } }, // ce anunță serverul la initialize
+});
+app.get('/mcp/server-card', serverCardHandler(serverCard));
+
 app.use(rateLimit({ rpm: Number(process.env.RATE_LIMIT_RPM || 60) }));
 app.use(authOptional);
 

@@ -62,6 +62,30 @@ app.post(
   }
 );
 
+// MCP Server Card la adresa .well-known (interoperabilitate cu clienții și
+// scannerele care o caută acolo). O singură sursă: procesul MCP își generează
+// cardul din server.json (GET /mcp/server-card); aici doar îl retransmitem, în
+// varianta cu membrii de compatibilitate. Manifestul /.well-known/mcp.json
+// rămâne neschimbat.
+app.get('/.well-known/mcp/server-card.json', async (req, res) => {
+  try {
+    const upstream = await fetch(`http://127.0.0.1:${process.env.MCP_PORT || 3050}/mcp/server-card?format=compat`, {
+      headers: req.headers['if-none-match'] ? { 'if-none-match': String(req.headers['if-none-match']) } : {},
+      signal: AbortSignal.timeout(3000),
+    });
+    for (const h of ['content-type', 'etag', 'cache-control', 'access-control-allow-origin', 'access-control-allow-methods', 'access-control-allow-headers', 'access-control-expose-headers']) {
+      const v = upstream.headers.get(h);
+      if (v) res.set(h, v);
+    }
+    if (upstream.status === 304) return res.status(304).end();
+    if (!upstream.ok) return res.status(502).set('Cache-Control', 'no-store').end();
+    res.send(Buffer.from(await upstream.arrayBuffer()));
+  } catch {
+    // Procesul MCP nu răspunde: nu servim un card vechi ca fiind actual.
+    res.status(503).set('Cache-Control', 'no-store').end();
+  }
+});
+
 // Search for Agents (8 dec 2026): căutare pe tot situl pentru agenți, ca să
 // întrebe situl în loc să-l parcurgă. Aceeași sursă ca serverul MCP
 // (dist/data/agents.json, generat la build) și aceeași regulă de potrivire ca
