@@ -6,6 +6,7 @@ import express from 'express';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { finalErrorHandler } from './server-errors.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, 'dist');
@@ -245,6 +246,9 @@ app.use((req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.status(404).sendFile(path.join(DIST, '404.html'));
 });
+
+// Last of all: no stack trace or path ever reaches a client, whatever NODE_ENV says (see server-errors.mjs).
+app.use(finalErrorHandler);
 
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`digital-compass: dist/ servit pe http://127.0.0.1:${PORT}`);
