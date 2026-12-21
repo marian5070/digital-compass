@@ -3,12 +3,13 @@
   "type": "module",
   "version": "0.5.0",
   "private": true,
-  "description": "MCP server pentru Digital Compass: playbook-urile de criză digitală ca unelte pentru agenți AI.",
+  "description": "MCP server pentru Digital Compass: playbook-urile de criz\u0103 digital\u0103 ca unelte pentru agen\u021bi AI.",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "start": "node src/server.mjs"
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

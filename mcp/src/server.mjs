@@ -11,6 +11,7 @@ import { rateLimit } from './middleware/rate-limit.mjs';
 import { authOptional } from './middleware/auth.mjs';
 import { accessLog } from './middleware/log.mjs';
 import { buildServerCard, serverCardHandler } from './lib/server-card.mjs';
+import { finalErrorHandler } from './middleware/errors.mjs';
 
 const VERSION = '0.5.0';
 
@@ -101,6 +102,9 @@ app.all('/mcp', (_req, res) => {
     error: { code: -32000, message: 'Method not allowed — use POST' },
   });
 });
+
+// Last of all: no stack trace, path or library text ever reaches a client (see middleware/errors.mjs).
+app.use(finalErrorHandler);
 
 const PORT = Number(process.env.PORT) || 3050;
 app.listen(PORT, '127.0.0.1', () => {
