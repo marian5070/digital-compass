@@ -1,0 +1,15 @@
+{
+  "protocol_version": "1.0",
+  "organization": {
+    "name": "Digital Compass",
+    "domain": "compass.madeinro.eu"
+  },
+  "apis": [
+    {
+      "type": "mcp",
+      "url": "https://compass.madeinro.eu/mcp",
+      "description": "Read-only MCP server (Streamable HTTP) with digital-crisis playbooks in nine languages: match a situation to a step-by-step playbook, fetch the full guidance, list the real reporting channels per country and check content freshness. Public, no sign-in."
+    }
+  ],
+  "web": {}
+}
