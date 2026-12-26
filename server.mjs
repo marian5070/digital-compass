@@ -47,6 +47,7 @@ app.use((req, res, next) => {
   res.setHeader(
     'Link',
     '</.well-known/api-catalog>; rel="api-catalog", ' +
+      '</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json", ' +
       '<https://compass.madeinro.eu/sitemap-index.xml>; rel="sitemap"'
   );
   next();
@@ -229,6 +230,9 @@ app.use(
         res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
       if (filePath.endsWith(`${path.sep}api-catalog`))
         res.setHeader('Content-Type', 'application/linkset+json'); // RFC 9727
+      // ARD §5.1: catalogul well-known se servește ca application/ai-catalog+json.
+      if (filePath.endsWith(`${path.sep}.well-known${path.sep}ai-catalog.json`))
+        res.setHeader('Content-Type', 'application/ai-catalog+json');
       // Fișierele de descoperire se schimbă odată cu deploy-ul — cache scurt,
       // altfel Cloudflare le ține ore întregi la edge (văzut pe viu).
       // CORS * pe tot .well-known: totul e public, iar ARD (ai-catalog.json) îl cere.

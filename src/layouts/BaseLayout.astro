@@ -66,6 +66,7 @@ const SKIP: Record<Lang, string> = {
     <meta name="agent:instructions" content="Use this search endpoint to find the right digital-safety playbook or guide on Digital Compass (what to do after a scam, a fake link, a hacked account, and how to prevent them) with keywords or a short description of the situation, instead of crawling pages. Results are Markdown: one heading per result with its URL, type, language and a summary. Optional parameters: lang=ro|en|hu|pl|cs|sk|it|fr|de (default: all), limit=1..25 (default 8)." />
     <meta name="agent:documentation" content="https://compass.madeinro.eu/llms.txt" />
     <link rel="canonical" href={canonical} />
+    <link rel="ai-catalog" type="application/ai-catalog+json" href="https://compass.madeinro.eu/.well-known/ai-catalog.json" title="AI catalog (ARD)" />
     {altEntries.map(([l, p]) => <link rel="alternate" hreflang={l} href={abs(p)} />)}
     {
       alternates?.ro && (

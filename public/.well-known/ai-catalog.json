@@ -2,7 +2,7 @@
   "specVersion": "1.0",
   "host": {
     "displayName": "Digital Compass",
-    "identifier": "did:web:compass.madeinro.eu",
+    "identifier": "https://compass.madeinro.eu",
     "documentationUrl": "https://compass.madeinro.eu/"
   },
   "entries": [
@@ -42,7 +42,7 @@
     {
       "identifier": "urn:air:compass.madeinro.eu:docs:llms-txt",
       "displayName": "llms.txt",
-      "type": "text/markdown",
+      "type": "text/plain",
       "url": "https://compass.madeinro.eu/llms.txt",
       "description": "Agent-oriented overview of Digital Compass: playbook catalog, languages, machine-readable surface.",
       "tags": [
