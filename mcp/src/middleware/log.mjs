@@ -53,8 +53,13 @@ export function accessLog(req, res, next) {
       ip_h: ipHash(ip),
       ua: (req.headers['user-agent'] || '').slice(0, 80),
     };
-    // How a POST /mcp asked for its protocol. Shape only, never content: see routeShape below.
-    if (req.method === 'POST' && req.path === '/mcp') {
+    // Which engine answered a POST /mcp: 'legacy' (old SDK) or 'modern' (2026-07-28). Counting these per week
+    // is what tells when the old SDK can be retired.
+    if (res.locals?.era) line.era = res.locals.era;
+    // How the request asked for its protocol. Shape only, never content. The router's own facts (routeFacts in
+    // lib/era.mjs) when it ran; otherwise the same shape read here (routeShape below), for requests refused earlier.
+    if (res.locals?.route) line.route = res.locals.route;
+    else if (req.method === 'POST' && req.path === '/mcp') {
       try { line.route = routeShape(req); } catch { /* the line simply has no route facts */ }
     }
     process.stdout.write(JSON.stringify(line) + '\n');

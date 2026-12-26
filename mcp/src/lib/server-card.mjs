@@ -9,7 +9,6 @@
 // prin serverul sitului, la /.well-known/mcp/server-card.json (aceeași sursă).
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/sdk/types.js';
 
 export const SERVER_CARD_SCHEMA = 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json';
 export const SERVER_CARD_MEDIA_TYPE = 'application/mcp-server-card+json';
@@ -23,6 +22,8 @@ export const SERVER_CARD_MEDIA_TYPE = 'application/mcp-server-card+json';
 //    (SEP-1649: serverInfo, transport, capabilities, authentication), pentru
 //    clienții și scannerele care citesc /.well-known/mcp/server-card.json în
 //    forma veche. Schema v1 admite membri suplimentari, deci și `compat` e v1 valid.
+// `runtime.protocolVersions` = reviziile de protocol pe care procesul le servește efectiv, în ordinea
+// preferinței. Vin de la apelant, care le află de la motoarele lui; aici nu se scrie nicio versiune.
 export function buildServerCard(serverJsonPath, runtime, { title } = {}) {
   const cfg = JSON.parse(readFileSync(serverJsonPath, 'utf8'));
   const version = runtime?.version ?? cfg.version;
@@ -38,7 +39,7 @@ export function buildServerCard(serverJsonPath, runtime, { title } = {}) {
     remotes: (cfg.remotes ?? []).map((r) => ({
       type: r.type,
       url: r.url,
-      supportedProtocolVersions: [...SUPPORTED_PROTOCOL_VERSIONS],
+      supportedProtocolVersions: [...runtime.protocolVersions],
     })),
   };
   const first = card.remotes[0];

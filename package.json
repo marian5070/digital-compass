@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build && node scripts/agent-skills-index.mjs",
+    "build": "node scripts/skills-emit.mjs && astro build",
+    "skills": "node scripts/skills-emit.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test test/*.test.mjs"

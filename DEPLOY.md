@@ -80,10 +80,10 @@ Ce publicăm real, fără decor:
 - **`/llms.txt`** generat la build din colecțiile reale (playbooks + ghiduri).
 - **Markdown negotiation** (vezi mai sus) — conținutul original, nu conversie.
 - `Link: rel="sitemap"` header global.
-- **Agent Skills** — `/.well-known/agent-skills/index.json` (generat la build de
-  `scripts/agent-skills-index.mjs`, cu digest sha256 din fișierul livrat) +
-  `SKILL.md` care învață un agent să ghideze un om printr-o criză digitală
-  folosind conținutul site-ului.
+- **Agent Skills** — sursa unică e `skills/<nume>/SKILL.md`. `npm run build` (sau `npm run skills`)
+  scrie din ea `public/.well-known/agent-skills/` (`index.json` cu digest sha256 + `SKILL.md`, octet cu
+  octet), iar serverul MCP citește același dosar și îl servește clienților 2026-07-28. După o modificare:
+  build (sau copiere în `dist/`) și `pm2 restart digital-compass-mcp`.
 - **WebMCP** — `public/webmcp.js` (vanilla, no-op fără `navigator.modelContext`):
   `compass_situatii` (index din `/data/agents.json`) și `compass_continut`
   (markdown-ul unui playbook/ghid).

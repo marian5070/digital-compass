@@ -233,7 +233,7 @@ function splitCallbackArgs(a, b) {
   return looksExtra ? [{}, a] : [a, undefined];
 }
 function uaOf(extra) {
-  const h = extra?.requestInfo?.headers;
+  const h = extra?.requestInfo?.headers ?? extra?.http?.req?.headers; // old SDK ?? new SDK
   if (!h) return '';
   const v = typeof h.get === 'function' ? h.get('user-agent') : (h['user-agent'] ?? h['User-Agent']);
   return String(v || '').slice(0, 80);

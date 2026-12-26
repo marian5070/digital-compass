@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "ajutor-criza-digitala",
+      "type": "skill-md",
+      "description": "Walks a person through an online emergency (a fake link or text they clicked, a hacked account, a purchase scam, a fraud call) with the step-by-step playbooks of Digital Compass, in nine languages, each with the reporting channels of one country. Covers how to find the right playbook, which language to ask for, the order to relay the steps in, and what the content cannot do. Use it when something has just happened to someone online, or when they ask how to prevent it. Do not use it for general cybersecurity questions or for legal advice.",
+      "url": "/.well-known/agent-skills/ajutor-criza-digitala/SKILL.md",
+      "digest": "sha256:36de73885a78d12947c0f0d9c5f21d2f434ff78699aaa65c89c5db819f42c88b"
+    }
+  ]
+}
